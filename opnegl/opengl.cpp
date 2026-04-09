@@ -1,7 +1,10 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
+
 #include <iostream>
 #include <cmath>
+
+#include "src/Shader.h"
 
 float vertices[] =
 {
@@ -11,26 +14,6 @@ float vertices[] =
 	 0.0f, 0.5f,0.0f,	0.0f,0.0f,1.0f,
 };
 
-const char* VertexShaderData =
-"#version 330 core\n"
-"layout (location = 0) in vec3 aPos;\n"
-"layout (location = 1) in vec3 aColor;\n"//Nuevo vector
-"out vec3 ourColor;\n"
-"void main()\n"
-"{\n"
-"	ourColor = aColor;\n"
-"	gl_Position = vec4(aPos , 1.0f);\n"//Posicion del vector de color
-"}\0";
-
-const char* FragmentShaderData =
-"#version 330 core\n"
-"out vec4 FragColor;\n"
-"in vec3 ourColor;\n"
-"uniform float xColor;\n"
-"void main()\n"
-"{\n"
-"	FragColor = vec4(xColor * ourColor.x, ourColor.y, ourColor.z ,1.0f);\n"
-"}\0";
 
 int main()
 {
@@ -65,54 +48,8 @@ int main()
 		glfwTerminate();
 	}
 
-	//Shaders
-	//Vertex
-	GLuint vertex = glCreateShader(GL_VERTEX_SHADER);
-
-	glShaderSource(vertex, 1, &VertexShaderData, NULL);
-	glCompileShader(vertex);
-
-	int success;
-	char infolog[1024];
-
-	glGetShaderiv(vertex, GL_COMPILE_STATUS, &success);
-
-	if (!success)
-	{
-		glGetShaderInfoLog(vertex, 1024, NULL, infolog);
-		std::cout << "Error en el Shader<" << infolog << ">" << std::endl;
-	}
-	//fragment
-	GLuint fragment = glCreateShader(GL_FRAGMENT_SHADER);
-
-	glShaderSource(fragment, 1, &FragmentShaderData, NULL);
-	glCompileShader(fragment);
-
-	glGetShaderiv(fragment, GL_COMPILE_STATUS, &success);
-
-	if (!success)
-	{
-		glGetShaderInfoLog(fragment, 1024, NULL, infolog);
-		std::cout << "Error en el Shader Fragment<" << infolog << ">" << std::endl;
-	}
-
-	//Programa
-	GLuint program = glCreateProgram();
-
-	glAttachShader(program, vertex);
-	glAttachShader(program, fragment);
-	glLinkProgram(program);
-
-	glGetProgramiv(program, GL_LINK_STATUS, &success);
-
-	if (!success)
-	{
-		glGetProgramInfoLog(program, 1024, NULL, infolog);
-		std::cout << "Error en el programa<" << infolog << ">" << std::endl;
-	}
-
-	glDeleteShader(vertex);
-	glDeleteShader(fragment);
+	//Shader
+	Shader myShader("res/Shader/vertexShader.glsl", "res/Shader/fragmentShader.glsl");
 
 	//Buffers
 	unsigned int VBO, VAO;
@@ -141,29 +78,27 @@ int main()
 
 		//actualización de tiempos y colores
 		float time = glfwGetTime();
-		float xValue = std::cos(time) / 2.0f + 0.5f; // 0.0f - 1.0f
+		float xValue = std::sin(time) / 2.0f + 0.5f; // 0.0f - 1.0f
 		float yValue = std::sin(time) / 2.0f + 0.5f; // 0.0f - 1.0f
-		float zValue = std::cos(time) / 2.0f + 0.5f; // 0.0f - 1.0f
+		float zValue = std::sin(time) / 2.0f + 0.5f; // 0.0f - 1.0f
 
-		glUniform1f(glGetUniformLocation(program, "xColor"), xValue);
+		myShader.setFloat("xColor", xValue);
 
 		//Render - Color
 		glClearColor(0.1f, 0.2f, 0.3f, 1.0f); // 0.0 - 1.0
 		glClear(GL_COLOR_BUFFER_BIT);
 
-		//Dibujo
-		glUseProgram(program);
+		myShader.use();
 		glBindVertexArray(VAO);
 		glDrawArrays(GL_TRIANGLES, 0, 3);
 
 		// Traspaso de la pantalla 
 		glfwSwapBuffers(window);
-
 		// cambio de eventos (congela)
 		glfwPollEvents();
 	}
 
-	//Limpieza
+	//Limpiar
 	glfwDestroyWindow(window);
 	glfwTerminate();
 
