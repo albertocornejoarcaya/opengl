@@ -1,9 +1,10 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
-
-float vertices[] =
+//figura 1
+float vertices1[] =
 {
+
 	-0.5f, -0.5f, 0.0f,
 	 0.5f, -0.5f, 0.0f,
 	 0.5f,  0.5f, 0.0f,
@@ -11,6 +12,116 @@ float vertices[] =
 	 0.5f,  0.5f, 0.0f,
 	-0.5f,  0.5f, 0.0f,
 	-0.5f, -0.5f, 0.0f,
+
+	//Lado izquierdo
+	-0.5f,  0.5f, 0.0f,
+	-0.5f, -0.5f, 0.0f,
+	-0.75f, -0.0f, 0.0f,
+
+	//Lado derecho
+	 0.5f, 0.5f, 0.0f,
+	0.5f,  -0.5f, 0.0f,
+	 0.75f,  0.0f, 0.0f
+
+};
+
+//figura 2
+
+float vertices2[] =
+{
+   -0.25f, -0.5f, 0.0f,
+	0.25f, -0.5f, 0.0f,
+	0.25f,  0.5f, 0.0f,
+
+	-0.25f, -0.5f, 0.0f,
+	0.25f,  0.5f, 0.0f,
+	-0.25f, 0.5f, 0.0f,
+
+
+	//Lado izquiero
+	//Arriba
+	-0.5f, 0.15f, 0.0f,
+	-0.25f,  0.5f, 0.0f,
+	-0.25f, 0.15f, 0.0f,
+
+	//Abajo
+	-0.5f, -0.15f, 0.0f,
+	-0.25f,  -0.5f, 0.0f,
+	-0.25f, -0.15f, 0.0f,
+
+	//Centro superior
+	-0.5f, 0.15f, 0.0f,
+	-0.15f,  -0.25f, 0.0f,
+	-0.15f, 0.25f, 0.0f,
+
+	//Centro inferios
+	-0.5f, 0.15f, 0.0f,
+	-0.15f,  -0.15f, 0.0f,
+	-0.5f, -0.15f, 0.0f,
+
+
+	//Lado derecho
+	//abajo
+	0.5f, -0.15f, 0.0f,
+	0.25f,  -0.5f, 0.0f,
+	0.25f, -0.15f, 0.0f,
+
+	//arriba
+	0.5f, 0.15f, 0.0f,
+	0.25f, 0.5f, 0.0f,
+	0.25f, 0.15f, 0.0f,
+
+	//Centro inferior
+	0.5f, -0.15f, 0.0f,
+	0.15f, 0.25f, 0.0f,
+	0.15f, -0.25f, 0.0f,
+
+	//Centro inferior
+	0.5f, -0.15f, 0.0f,
+	0.15f, 0.15f, 0.0f,
+	0.5f, 0.15f, 0.0f
+
+};
+
+//Figura 3
+float vertices[] =
+{
+   0.2f, 0.5f, 0.0f,
+	0.4f, 0.5f, 0.0f,
+	0.3f,  0.65f, 0.0f,
+
+	0.2f, 0.5f, 0.0f,
+	0.4f, 0.5f, 0.0f,
+	0.4f, 0.3f, 0.0f,
+
+	0.2f, 0.5f, 0.0f,
+	0.2f, 0.3f, 0.0f,
+	0.4f, 0.3f, 0.0f,
+
+	0.4f, 0.5f, 0.0f,
+	0.3f, 0.3f, 0.0f,
+	0.5f, 0.3f, 0.0f,
+
+	0.5f, 0.1f, 0.0f,
+	0.3f, 0.3f, 0.0f,
+	0.5f, 0.3f, 0.0f,
+
+	0.5f, 0.1f, 0.0f,
+	0.3f, 0.3f, 0.0f,
+	0.3f, 0.1f, 0.0f,
+
+	0.5f, 0.3f, 0.0f,
+	0.5f, 0.1f, 0.0f,
+	0.7f, 0.1f, 0.0f,
+
+	0.5f, 0.3f, 0.0f,
+	0.7f, 0.3f, 0.0f,
+	0.7f, 0.1f, 0.0f,
+
+	0.5f, 0.1f, 0.0f,
+	0.7f, 0.1f, 0.0f,
+	0.6f, -0.1f, 0.0f
+
 };
 
 const char* VertexShaderData =
@@ -26,7 +137,7 @@ const char* FragmentShaderData =
 "out vec4 FragColor;\n"
 "void main()\n"
 "{\n"
-"	FragColor = vec4(1.0f, 0.5f, 0.31f, 1.0f);\n"
+"	FragColor = vec4(0.4f, 0.1f, 0.3f, 0.2f);\n"
 "}\0";
 
 int main()
@@ -133,13 +244,13 @@ int main()
 	{
 
 		//Render - Color
-		glClearColor(0.1f, 0.2f, 0.3f, 1.0f); // 0.0f - 1.0f
+		glClearColor(1.0f, 1.0f, 1.0f, 1.0f); // 0.0f - 1.0f
 		glClear(GL_COLOR_BUFFER_BIT);
 
 		//Dibujo
 		glUseProgram(program);
 		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES, 0, 6);
+		glDrawArrays(GL_TRIANGLES, 0, 50);
 
 
 		// Traspaso de la pantalla 
