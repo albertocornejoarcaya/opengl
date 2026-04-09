@@ -138,9 +138,15 @@
   <ItemGroup>
     <ClCompile Include="Figuras.cpp" />
     <ClCompile Include="opengl.cpp" />
+    <ClCompile Include="src\Shader.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Figuras.h" />
+    <ClInclude Include="src\Shader.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="res\Shader\fragmentShader.glsl" />
+    <None Include="res\Shader\vertexShader.glsl" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
