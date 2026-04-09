@@ -1,181 +1,171 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
-
-// MISION 1 + 2: Quedarse solo con 4 VERTICES y configurar el COLOR (INTERCALADO)
+#include <cmath>
 
 float vertices[] =
 {
-    // posiciones        // colores
-    -0.5f, -0.5f, 0.0f,  1.0f, 0.5f, 0.0f,
-     0.5f, -0.5f, 0.0f,  1.0f, 0.0f, 0.0f,
-     0.5f,  0.5f, 0.0f,  1.0f, 1.0f, 0.0f,
-    -0.5f,  0.5f, 0.0f,  1.0f, 0.3f, 0.0f,
+	//Posición			//Color
+	-0.5f,-0.5f,0.0f,	1.0f,0.0f,0.0f,
+	 0.5f,-0.5f,0.0f,	0.0f,1.0f,0.0f,
+	 0.0f, 0.5f,0.0f,	0.0f,0.0f,1.0f,
 };
 
-// MISION 1: Establecer INDICES (EBO) para poder graficar con solo 4 vértices
-unsigned int indices[] =
-{
-    0, 1, 2,
-    2, 3, 0
-};
-
-// VERTEX SHADER (MISION 2): Agregar el atributo de color
 const char* VertexShaderData =
 "#version 330 core\n"
-"layout(location = 0) in vec3 aPos;\n"
-//Atributo de color
-"layout(location = 1) in vec3 aColor;\n"
-"out vec3 vColor;\n"
+"layout (location = 0) in vec3 aPos;\n"
+"layout (location = 1) in vec3 aColor;\n"//Nuevo vector
+"out vec3 ourColor;\n"
 "void main()\n"
 "{\n"
-"    gl_Position = vec4(aPos, 1.0);\n"
-"    vColor = aColor;\n"
+"	ourColor = aColor;\n"
+"	gl_Position = vec4(aPos , 1.0f);\n"//Posicion del vector de color
 "}\0";
-
-
-// FRAGMENT SHADER (MISION 3)
 
 const char* FragmentShaderData =
 "#version 330 core\n"
-"in vec3 vColor;\n"
 "out vec4 FragColor;\n"
-"uniform float u_time;\n"
+"in vec3 ourColor;\n"
+"uniform float xColor;\n"
 "void main()\n"
 "{\n"
-//Establecer una funcion para la animacion 
-"    float intensidad = (sin(u_time) + 1.0) / 2.0;\n"
-"    FragColor = vec4(vColor * intensidad, 1.0);\n"
+"	FragColor = vec4(xColor * ourColor.x, ourColor.y, ourColor.z ,1.0f);\n"
 "}\0";
 
 int main()
 {
-    // Inicializar GLFW
-    glfwInit();
+	//Inicializar GLFW
+	glfwInit();
 
-    // Configuración de OpenGL
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+	//Inicializar la version
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
 #ifdef __APPLE__
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
+	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
 
-    // Crear ventana
-    GLFWwindow* window = glfwCreateWindow(1200, 800, "PC-SEM02 - GRUPO 05", NULL, NULL);
+	//Crear ventana
+	GLFWwindow* window = glfwCreateWindow(1200, 800, "Mi primera ventana", NULL, NULL);
 
-    if (!window)
-    {
-        std::cout << "Error en la inicialización de la ventana\n";
-        glfwTerminate();
-    }
+	//Validar la ventana
+	if (!window)
+	{
+		std::cout << "Error en al inicialziación la ventana\n";
+		glfwTerminate();
+	}
 
-    glfwMakeContextCurrent(window);
+	glfwMakeContextCurrent(window);
 
-    // Inicializar GLEW
-    if (glewInit() != GLEW_OK)
-    {
-        std::cout << "Error en la inicialización de GLEW\n";
-        glfwTerminate();
-    }
+	//Validar el glew
+	if (glewInit() != GLEW_OK)
+	{
+		std::cout << "Error en al inicialziación del GLEW\n";
+		glfwTerminate();
+	}
 
-    // SHADERS
-    GLuint vertex = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertex, 1, &VertexShaderData, NULL);
-    glCompileShader(vertex);
+	//Shaders
+	//Vertex
+	GLuint vertex = glCreateShader(GL_VERTEX_SHADER);
 
-    int success;
-    char infolog[1024];
+	glShaderSource(vertex, 1, &VertexShaderData, NULL);
+	glCompileShader(vertex);
 
-    glGetShaderiv(vertex, GL_COMPILE_STATUS, &success);
-    if (!success)
-    {
-        glGetShaderInfoLog(vertex, 1024, NULL, infolog);
-        std::cout << "Error Vertex Shader: " << infolog << std::endl;
-    }
+	int success;
+	char infolog[1024];
 
-    GLuint fragment = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragment, 1, &FragmentShaderData, NULL);
-    glCompileShader(fragment);
+	glGetShaderiv(vertex, GL_COMPILE_STATUS, &success);
 
-    glGetShaderiv(fragment, GL_COMPILE_STATUS, &success);
-    if (!success)
-    {
-        glGetShaderInfoLog(fragment, 1024, NULL, infolog);
-        std::cout << "Error Fragment Shader: " << infolog << std::endl;
-    }
+	if (!success)
+	{
+		glGetShaderInfoLog(vertex, 1024, NULL, infolog);
+		std::cout << "Error en el Shader<" << infolog << ">" << std::endl;
+	}
+	//fragment
+	GLuint fragment = glCreateShader(GL_FRAGMENT_SHADER);
 
-    // Programa
-    GLuint program = glCreateProgram();
-    glAttachShader(program, vertex);
-    glAttachShader(program, fragment);
-    glLinkProgram(program);
+	glShaderSource(fragment, 1, &FragmentShaderData, NULL);
+	glCompileShader(fragment);
 
-    glGetProgramiv(program, GL_LINK_STATUS, &success);
-    if (!success)
-    {
-        glGetProgramInfoLog(program, 1024, NULL, infolog);
-        std::cout << "Error en el programa: " << infolog << std::endl;
-    }
+	glGetShaderiv(fragment, GL_COMPILE_STATUS, &success);
 
-    glDeleteShader(vertex);
-    glDeleteShader(fragment);
+	if (!success)
+	{
+		glGetShaderInfoLog(fragment, 1024, NULL, infolog);
+		std::cout << "Error en el Shader Fragment<" << infolog << ">" << std::endl;
+	}
 
-    // BUFFERS
-    unsigned int VBO, VAO, EBO;
+	//Programa
+	GLuint program = glCreateProgram();
 
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
-    glGenBuffers(1, &EBO);
+	glAttachShader(program, vertex);
+	glAttachShader(program, fragment);
+	glLinkProgram(program);
 
-    glBindVertexArray(VAO);
+	glGetProgramiv(program, GL_LINK_STATUS, &success);
 
-    // VBO
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+	if (!success)
+	{
+		glGetProgramInfoLog(program, 1024, NULL, infolog);
+		std::cout << "Error en el programa<" << infolog << ">" << std::endl;
+	}
 
-    // EBO
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+	glDeleteShader(vertex);
+	glDeleteShader(fragment);
 
-    // ATRIBUTOS (MISION 2)
-    //configuración de atributors
-    // Posición
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
+	//Buffers
+	unsigned int VBO, VAO;
 
-    // Color
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
-    glEnableVertexAttribArray(1);
+	glGenVertexArrays(1, &VAO);
 
-    // UNIFORM (MISION 3)
-    int timeLocation = glGetUniformLocation(program, "u_time");
+	glGenBuffers(1, &VBO);
 
-    // =======================
-    // LOOP
-    // =======================
-    while (!glfwWindowShouldClose(window))
-    {
-        glClearColor(0.2f, 0.4f, 0.2f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+	glBindVertexArray(VAO);
 
-        glUseProgram(program);
+	glBindBuffer(GL_ARRAY_BUFFER, VBO);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), &vertices, GL_STATIC_DRAW);
 
-        // Tiempo dinámico
-        double timeValue = glfwGetTime();
-        glUniform1f(timeLocation, timeValue);
+	//Vertices
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0);
 
-        glBindVertexArray(VAO);
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+	//Colores
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+	glEnableVertexAttribArray(1);
 
-        glfwSwapBuffers(window);
-        glfwPollEvents();
-    }
 
-    // Limpieza
-    glfwDestroyWindow(window);
-    glfwTerminate();
+	//Iniciamos
+	while (!glfwWindowShouldClose(window))
+	{
 
-    return 0;
+		//actualización de tiempos y colores
+		float time = glfwGetTime();
+		float xValue = std::cos(time) / 2.0f + 0.5f; // 0.0f - 1.0f
+		float yValue = std::sin(time) / 2.0f + 0.5f; // 0.0f - 1.0f
+		float zValue = std::cos(time) / 2.0f + 0.5f; // 0.0f - 1.0f
+
+		glUniform1f(glGetUniformLocation(program, "xColor"), xValue);
+
+		//Render - Color
+		glClearColor(0.1f, 0.2f, 0.3f, 1.0f); // 0.0 - 1.0
+		glClear(GL_COLOR_BUFFER_BIT);
+
+		//Dibujo
+		glUseProgram(program);
+		glBindVertexArray(VAO);
+		glDrawArrays(GL_TRIANGLES, 0, 3);
+
+		// Traspaso de la pantalla 
+		glfwSwapBuffers(window);
+
+		// cambio de eventos (congela)
+		glfwPollEvents();
+	}
+
+	//Limpieza
+	glfwDestroyWindow(window);
+	glfwTerminate();
+
 }
+
