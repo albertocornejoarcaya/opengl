@@ -34,7 +34,7 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="res\Shader\fragmentShader.glsl" />
     <None Include="res\Shader\vertexShader.glsl" />
+    <None Include="res\Shader\fragmentShader.glsl" />
   </ItemGroup>
 </Project>
