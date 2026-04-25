@@ -1,197 +1,174 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
+#include <vector>
+#include <stack>
 #include <cmath>
-
+#include <ctime>
+#include <tuple>
 #include "src/Shader.h"
 
-float vertices[] =
+// ---------- L-SYSTEM ----------
+std::string generateLSystem(int iter)
 {
-	//PosiciÛn			//Color
-	// Punta (arriba)
-	 0.0f,  0.6f, 0.0f,   0.0f, 0.0f, 1.0f,
+    std::string axiom = "F";
 
-	 // Base izquierda
-	 -0.3f, -0.4f, 0.0f,   0.0f, 1.0f, 1.0f,
+    for (int i = 0; i < iter; i++)
+    {
+        std::string next = "";
 
-	 // Base derecha
-	  0.3f, -0.4f, 0.0f,   0.0f, 1.0f, 1.0f,
-};
+        for (char c : axiom)
+        {
+            if (c == 'F')
+            {
+                int r = rand() % 3;
 
-// Variables para las posiciones
-float posX = 0.0f;
-float posY = 0.0f;
-float deltaTime = 0.0f;
-float lastFrame = 0.0f;
-float turboActivo = 0.0f;
+                if (r == 0)
+                    next += "F[+F][-F][++F][--F]F";   // muchas bifurcaciones
+                else if (r == 1)
+                    next += "FF[+F][-F]F[+F]";        // denso
+                else
+                    next += "F[+F]F[-F]F[+F][-F]";    // balanceado
+            }
+            else
+                next += c;
+        }
 
-void responsive(GLFWwindow* window, int width, int height);
-void userInput(GLFWwindow* window);
-void mouse_cursor_position(GLFWwindow* window, double xpos, double ypos);
-void mouse_scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
+        axiom = next;
+    }
 
+    return axiom;
+}
+
+// ---------- GENERAR V√âRTICES ----------
+std::vector<float> generateTree(const std::string& str, float length, float angleDeg)
+{
+    std::vector<float> vertices;
+
+    std::stack<std::tuple<float, float, float>> stack;
+
+    float x = 0.0f;
+    float y = -0.9f;
+    float angle = 90.0f;
+
+    for (char c : str)
+    {
+        if (c == 'F')
+        {
+            float rad = angle * 3.14159f / 180.0f;
+
+            float newX = x + cos(rad) * length;
+            float newY = y + sin(rad) * length;
+
+            // TRONCO (marr√≥n)
+            float r = 0.4f;
+            float g = 0.2f;
+            float b = 0.1f;
+
+            // HOJAS si es rama peque√±a
+            if (length < 0.02f)
+            {
+                r = 0.1f;
+                g = 0.8f;
+                b = 0.1f;
+            }
+
+            vertices.insert(vertices.end(), {
+                x, y, 0.0f, r, g, b,
+                newX, newY, 0.0f, r, g, b
+                });
+
+            x = newX;
+            y = newY;
+
+            length *= 0.98f; // afinamiento progresivo
+        }
+        else if (c == '+') angle += angleDeg;
+        else if (c == '-') angle -= angleDeg;
+        else if (c == '[') stack.push(std::make_tuple(x, y, angle));
+        else if (c == ']')
+        {
+            float sx = std::get<0>(stack.top());
+            float sy = std::get<1>(stack.top());
+            float sa = std::get<2>(stack.top());
+            stack.pop();
+            x = sx; y = sy; angle = sa;
+        }
+    }
+
+    return vertices;
+}
+
+// ---------- MAIN ----------
 int main()
 {
-	//Inicializar GLFW
-	glfwInit();
+    srand(time(0));
 
-	//Inicializar la version
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwInit();
+    GLFWwindow* window = glfwCreateWindow(1200, 800, "Bosque Procedural", NULL, NULL);
 
-#ifdef __APPLE__
-	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-#endif
+    glfwMakeContextCurrent(window);
+    glewInit();
 
-	//Crear ventana
-	GLFWwindow* window = glfwCreateWindow(1200, 800, "Practica de Campo Semana 04 - Grupo 05", NULL, NULL);
+    Shader shader("res/Shader/vertexShader.glsl", "res/Shader/fragmentShader.glsl");
 
-	//Validar la ventana
-	if (!window)
-	{
-		std::cout << "Error en al inicialziaciÛn la ventana\n";
-		glfwTerminate();
-	}
+    GLuint VAO, VBO;
+    glGenVertexArrays(1, &VAO);
+    glGenBuffers(1, &VBO);
 
+    glBindVertexArray(VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
 
-	glfwMakeContextCurrent(window);
-	glfwSetFramebufferSizeCallback(window, responsive);
-	glfwSetCursorPosCallback(window, mouse_cursor_position);
-	glfwSetScrollCallback(window, mouse_scroll_callback);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
 
-	if (glewInit() != GLEW_OK)
-	{
-		std::cout << "Failed to initialize Glew\n";
-		glfwTerminate();
-	}
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
 
-	//Shader
-	Shader myShader("res/Shader/vertexShader.glsl", "res/Shader/fragmentShader.glsl");
+    // üå≥ GENERAR BOSQUE
+    std::vector<std::vector<float>> bosque;
 
-	//Buffers
-	unsigned int VBO, VAO;
-	glGenVertexArrays(1, &VAO);
-	glGenBuffers(1, &VBO);
-	glBindVertexArray(VAO);
-	glBindBuffer(GL_ARRAY_BUFFER, VBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), &vertices, GL_STATIC_DRAW);
+    for (int i = 0; i < 6; i++)
+    {
+        std::string treeStr = generateLSystem(8 + rand() % 2);
+        auto tree = generateTree(treeStr, 0.05f, 20.0f + rand() % 10);
 
-	//Vertices
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
-	glEnableVertexAttribArray(0);
+        float offsetX = -0.8f + i * 0.3f;
 
-	//Colores
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
-	glEnableVertexAttribArray(1);
+        // mover cada √°rbol
+        for (int j = 0; j < tree.size(); j += 6)
+        {
+            tree[j] += offsetX;
+        }
+
+        bosque.push_back(tree);
+    }
+
+    // LOOP
+    while (!glfwWindowShouldClose(window))
+    {
+        float time = glfwGetTime();
 
 
+        glClearColor(0.957f, 0.969f, 0.984f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
 
-	//Iniciamos
-	while (!glfwWindowShouldClose(window))
-	{
-		//DeltaTime - Cambio del FPS
-		float currentFrame = glfwGetTime();
-		deltaTime = currentFrame - lastFrame;
-		lastFrame = currentFrame;
+        shader.use();
 
-		//Control de Tecla
-		userInput(window);
+        glBindVertexArray(VAO);
 
-		//actualizaciÛn de tiempos y colores
-		float time = glfwGetTime();
-		float xValue = std::cos(time) / 2.0f + 0.5f;
-		// float yValue = std::sin(time) / 2.0f + 0.5f; 
-		// float zValue = std::cos(time) / 2.0f + 0.5f; 
+        // üå¨Ô∏è viento
+        float wind = sin(time * 2.0f) * 5.0f;
 
-		myShader.use();
-		//Verificar si est· activado ael turbo
-		myShader.setFloat("turboActivo", turboActivo);
+        for (auto& tree : bosque)
+        {
+            glBufferData(GL_ARRAY_BUFFER, tree.size() * sizeof(float), tree.data(), GL_DYNAMIC_DRAW);
+            glDrawArrays(GL_LINES, 0, tree.size() / 6);
+        }
 
-		//Actualizar PosiciÛn
-		myShader.setFloat("xOffset", posX);
-		myShader.setFloat("yOffset", posY);
+        glfwSwapBuffers(window);
+        glfwPollEvents();
+    }
 
-		//Render - Color
-		glClearColor(0.1f, 0.2f, 0.3f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT);
-
-		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES, 0, 3);
-
-		// Traspaso de la pantalla 
-		glfwSwapBuffers(window);
-		// cambio de eventos (congela)
-		glfwPollEvents();
-
-
-	}
-
-	//limpiar
-	glfwDestroyWindow(window);
-	glfwTerminate();
-}
-
-void responsive(GLFWwindow* window, int width, int height)
-{
-	glViewport(0, 0, width, height);
-}
-
-void userInput(GLFWwindow* window)
-{
-
-	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
-		glfwSetWindowShouldClose(window, GLFW_TRUE);
-
-	//Movimiento activar el modo turno con shift
-	float cameraSpeed = 2.5f * deltaTime;
-
-	bool turbo = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS;
-
-	if (turbo)
-	{
-		cameraSpeed *= 2.0f;
-		turboActivo = 1.0f;
-	}
-	else
-	{
-		turboActivo = 0.0f;
-	}
-
-
-	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-		posY = posY + cameraSpeed; // Arriba
-	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-		posY -= cameraSpeed; // Abajo
-	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-		posX -= cameraSpeed; // Izquierda
-	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-		posX += cameraSpeed; // Derecha
-
-	// Limitar dentro de la ventana
-	//if (posY > 0.5f) posY = 0.5f;
-	//if (posY < -0.5f) posY = -0.5f;
-
-	//if (posX > 0.5f) posX = 0.5f;
-	//if (posX < -0.5f) posX = -0.5f;
-
-	// cuando desaparezca, aparezca del otro lado
-	if (posY > 1.0f) posY = -1.0f;
-	if (posY < -1.0f) posY = 1.0f;
-
-	if (posX > 1.0f) posX = -1.0f;
-	if (posX < -1.0f) posX = 1.0f;
-
-
-}
-
-
-void mouse_cursor_position(GLFWwindow* window, double xpos, double ypos)
-{
-	// std::cout << "PosiciÛn del Mouse :" << xpos << " " << ypos << std::endl;
-}
-
-void mouse_scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
-{
-	//std::cout << "Valor del Scroll: " << xoffset << " " << yoffset << std::endl;
+    glfwTerminate();
 }
