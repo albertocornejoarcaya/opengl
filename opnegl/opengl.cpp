@@ -13,62 +13,50 @@
 
 #define SCR_WIDTH 1000
 #define SCR_HEIGHT 800
+#define MAPSIZE_X 10
+#define MAPSIZE_Y 10
+#define MAPSIZE_Z 10
 
-/*Dibujando un Cubo
-					#-----------#
-				   /|          /|
-				  #-----------# |
-				  | |         | |
-				  | #---------|-#
-				  |/          |/
-				  #-----------#
+/*Dibujando la Piramide
+				   /|\
+				  / | \
+				 /  |  \
+				/   |   \
+			   /    |    \
+			  /     |     \
+			 /     / \     \
+			/    /     \    \
+		   /   /         \   \
+		  /  /             \  \
+		 / /                 \ \
+		 /_____________________\
 */
 
 float vertices[] =
 {
 	//Posicion Superior		Color					TexCoords
-	-0.5f,-0.5f, 0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
-	 0.5f,-0.5f, 0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
-	 0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
-	 0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
-	-0.5f, 0.5f, 0.5f,		1.0f, 1.0f, 0.0f,		0.0f, 1.0f,
-	-0.5f,-0.5f, 0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
-	//Posicion Inferior		Color					TexCoords
 	-0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
 	 0.5f,-0.5f,-0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
 	 0.5f, 0.5f,-0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
 	 0.5f, 0.5f,-0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
 	-0.5f, 0.5f,-0.5f,		1.0f, 1.0f, 0.0f,		0.0f, 1.0f,
 	-0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	//Posicion Posterior	Color					TexCoords
+	-0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	0.5f,-0.5f,-0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
+	0.0f, 0.0f, 0.5f,		0.0f, 0.0f, 1.0f,		0.5f, 1.0f,
+	//Posicion Frontal		Color					TexCoords
+	-0.5f, 0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	0.5f, 0.5f,-0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
+	0.0f, 0.0f, 0.5f,		0.0f, 0.0f, 1.0f,		0.5f, 1.0f,
 	//Posicion Izquierda	Color					TexCoords
 	-0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
 	-0.5f, 0.5f,-0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
-	-0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
-	-0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
-	-0.5f,-0.5f, 0.5f,		1.0f, 1.0f, 0.0f,		0.0f, 1.0f,
-	-0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	0.0f, 0.0f, 0.5f,		0.0f, 0.0f, 1.0f,		0.5f, 1.0f,
 	//Posicion Derecha		Color					TexCoords
-	 0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
-	 0.5f, 0.5f,-0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
-	 0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
-	 0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
-	 0.5f,-0.5f, 0.5f,		1.0f, 1.0f, 0.0f,		0.0f, 1.0f,
-	 0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
-	 //Posicion Posterior	Color					TexCoords
-	 -0.5f, 0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
-	  0.5f, 0.5f,-0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
-	  0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
-	  0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
-	 -0.5f, 0.5f, 0.5f,		1.0f, 1.0f, 0.0f,		0.0f, 1.0f,
-	 -0.5f, 0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
-	 //Posicion Frontal		Color					TexCoords
-	 -0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
-	  0.5f,-0.5f,-0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
-	  0.5f,-0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
-	  0.5f,-0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
-	 -0.5f,-0.5f, 0.5f,		1.0f, 1.0f, 0.0f,		0.0f, 1.0f,
-	 -0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
-
+	0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	0.5f, 0.5f,-0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
+	0.0f, 0.0f, 0.5f,		0.0f, 0.0f, 1.0f,		0.5f, 1.0f,
 };
 
 void responsive(GLFWwindow* window, int width, int height);
@@ -78,11 +66,12 @@ void mouse_scroll_position(GLFWwindow* window, double xoffset, double yoffset);
 
 unsigned int load_texture(const char* texture_path);
 
-glm::mat4 projection;
 glm::mat4 model;
+glm::mat4 projection;
 glm::mat4 view;
 
 glm::vec3 myPos = glm::vec3(0.0f);
+
 
 int main()
 {
@@ -94,6 +83,7 @@ int main()
 
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
 
 #ifdef __APPLE__
 	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
@@ -109,7 +99,6 @@ int main()
 		glfwTerminate();
 	}
 
-
 	glfwMakeContextCurrent(window);
 	glfwSetFramebufferSizeCallback(window, responsive);
 	glfwSetCursorPosCallback(window, mouse_cursor_position);
@@ -118,11 +107,13 @@ int main()
 	//Validar GLEW
 	if (glewInit() != GLEW_OK)
 	{
-		std::cout << "Failed to initialize Glew\n";
+		std::cout << "Error al iniciar GLEW\n";
 		glfwTerminate();
 	}
 
+
 	glEnable(GL_DEPTH_TEST);
+
 
 	//Buffers
 	unsigned int VBO, VAO;
@@ -130,6 +121,7 @@ int main()
 	glGenVertexArrays(1, &VAO);
 
 	glGenBuffers(1, &VBO);
+
 
 	glBindVertexArray(VAO);
 
@@ -145,21 +137,27 @@ int main()
 	glEnableVertexAttribArray(1);
 
 	//Textura Coordenadas
-	glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
 	glEnableVertexAttribArray(2);
 
 	//Textura
 	stbi_set_flip_vertically_on_load(true);
-	GLuint contianer_texture = load_texture("res/Texture/container.jpg");
-	GLuint face_texture = load_texture("res/Texture/awesomeface.png");
+	unsigned int container_texture = load_texture("res/Texture/container.jpg");
+	unsigned int face_texture = load_texture("res/Texture/awesomeface.png");
+	unsigned int pyramid_texture = load_texture("res/Texture/pyramid.jpg");
+	unsigned int pyramide_texture = load_texture("res/Texture/Piramide.jpg");
+
 
 	//Shader
 	Shader myShader("res/Shader/vertexShader.glsl", "res/Shader/fragmentShader.glsl");
 	myShader.use();
-	myShader.setInt("container_texture", 0);
-	myShader.setInt("face_texture", 1);
+	int textureUnits[4] = { 0, 1, 2, 3 };
+	glUniform1iv(glGetUniformLocation(myShader.ID, "textures"), 4, textureUnits);
 
-	//Iinciamos
+
+
+
+	//Iniciamos
 	while (!glfwWindowShouldClose(window))
 	{
 
@@ -167,8 +165,10 @@ int main()
 		userInput(window);
 		float time = glfwGetTime();
 		float xValue = std::cos(time) / 2.0f + 0.5f; // 0.0f - 1.0f
-		float yValue = std::sin(time) / 2.0f + 0.5f; // 0.0f - 1.0f
-		float zValue = std::cos(time) / 2.0f + 0.5f; // 0.0f - 1.0f
+		float yValue = std::cos(time) / 2.0f + 0.5f; // 0.0f - 1.0f
+		float zValue = std::sin(time) / 2.0f + 0.5f; // 0.0f - 1.0f
+
+		myShader.setFloat("alpha", xValue);
 
 		//vector
 		glm::vec3 myVector;
@@ -178,7 +178,6 @@ int main()
 
 		myShader.setVec3("colors", myVector);
 
-		myShader.setFloat("alpha", xValue);
 
 		//Proyecion
 		projection = glm::perspective(glm::radians(45.0f), float(SCR_WIDTH) / float(SCR_HEIGHT), 0.1f, 100.0f);
@@ -189,10 +188,10 @@ int main()
 		view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
 		myShader.setMat4("view", view);
 
-		//Model
+		//Modelo
 		model = glm::mat4(1.0f);
-		model = glm::scale(model, glm::vec3(1.2f));
-		model = glm::rotate(model, glm::radians(-55.0f) * time, glm::vec3(1.0f, 0.3f, 0.7f));
+		model = glm::scale(model, glm::vec3(0.5f));
+		model = glm::rotate(model, glm::radians(-55.0f) * time, glm::vec3(1.0f, 0.3f, 0.5f));
 		model = glm::translate(model, glm::vec3(myPos));
 		myShader.setMat4("model", model);
 
@@ -201,12 +200,22 @@ int main()
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 		myShader.use();
+
+		glBindVertexArray(VAO);
 		glActiveTexture(GL_TEXTURE0);
-		glBindTexture(GL_TEXTURE_2D, contianer_texture);
+		glBindTexture(GL_TEXTURE_2D, container_texture);
+
 		glActiveTexture(GL_TEXTURE1);
 		glBindTexture(GL_TEXTURE_2D, face_texture);
-		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES, 0, 36);
+
+		glActiveTexture(GL_TEXTURE2);
+		glBindTexture(GL_TEXTURE_2D, pyramid_texture);
+
+		glActiveTexture(GL_TEXTURE3);
+		glBindTexture(GL_TEXTURE_2D, pyramide_texture);
+		glDrawArrays(GL_TRIANGLES, 0, 18);
+
+
 
 		//Traspaso de la pantalla 
 		glfwSwapBuffers(window);
@@ -231,14 +240,14 @@ void userInput(GLFWwindow* window)
 	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
 		glfwSetWindowShouldClose(window, GLFW_TRUE);
 
-	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_TRUE)
-		myPos.y += 0.005f;
-	else if (glfwGetKey(window, GLFW_KEY_S) == GLFW_TRUE)
-		myPos.y -= 0.005f;
-	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_TRUE)
-		myPos.x += 0.005f;
-	else if (glfwGetKey(window, GLFW_KEY_A) == GLFW_TRUE)
-		myPos.x -= 0.005f;
+	//if (glfwGetKey(window, GLFW_KEY_W) == GLFW_TRUE)
+	//	myPos.y += 0.005f;
+	//else if (glfwGetKey(window, GLFW_KEY_S) == GLFW_TRUE)
+	//	myPos.y -= 0.005f;
+	//if (glfwGetKey(window, GLFW_KEY_D) == GLFW_TRUE)
+	//	myPos.x += 0.005f;
+	//else if (glfwGetKey(window, GLFW_KEY_A) == GLFW_TRUE)
+	//	myPos.x -= 0.005f;
 }
 void mouse_cursor_position(GLFWwindow* window, double xpos, double ypos)
 {
@@ -252,22 +261,21 @@ void mouse_scroll_position(GLFWwindow* window, double xoffset, double yoffset)
 
 unsigned int load_texture(const char* texture_path)
 {
-	unsigned int textureID;
-	glGenTextures(1, &textureID);
-	glBindTexture(GL_TEXTURE_2D, textureID);
+	unsigned int texture;
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
 
 	//Filtros
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_NEAREST);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR_MIPMAP_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST_MIPMAP_LINEAR);
 
 	int width, height, nrChannels;
 	unsigned char* data = stbi_load(texture_path, &width, &height, &nrChannels, 0);
 
 	if (data)
 	{
-		//formato
 		GLenum format;
 		if (nrChannels == 1)
 			format = GL_RED;
@@ -286,5 +294,5 @@ unsigned int load_texture(const char* texture_path)
 
 	stbi_image_free(data);
 
-	return textureID;
+	return texture;
 }
