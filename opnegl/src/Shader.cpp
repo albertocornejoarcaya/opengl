@@ -9,34 +9,34 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath)
 
 	try
 	{
-		//Abrir los archivos
+		// Open The Files
 		vertexShaderFile.open(vertexPath);
 		fragmentShaderFile.open(fragmentPath);
 
-		//Leer los archivos
+		// Read The Files
 		vertexShaderStream << vertexShaderFile.rdbuf();
 		fragmentShaderStream << fragmentShaderFile.rdbuf();
 
-		//Cerrar los archivos
+		// Close The Files
 		vertexShaderFile.close();
 		fragmentShaderFile.close();
 
-		//Leer los strings
+		// Read as a string
 		vertexCode = vertexShaderStream.str();
 		fragmentCode = fragmentShaderStream.str();
 	}
 	catch (std::ifstream::failure e)
 	{
-		std::cout << "Error en al lectura de archivos\n";
+		std::cout << "FAILED::FILES::TO_READ\n";
 		glfwTerminate();
 		return;
 	}
 
-	//Leer la constante char
+	// Read as a const char
 	vertexShaderData = vertexCode.c_str();
 	fragmentShaderData = fragmentCode.c_str();
 
-	//Vertex (vertice)
+	// vertex
 	this->vertex = glCreateShader(GL_VERTEX_SHADER);
 
 	glShaderSource(vertex, 1, &vertexShaderData, NULL);
@@ -50,7 +50,7 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath)
 	if (!success)
 	{
 		glGetShaderInfoLog(vertex, 1024, NULL, infolog);
-		std::cout << "Error en el vector shader del vertice<" << infolog << std::endl;
+		std::cout << "FAILED::SHADER::VERTEX::<" << infolog << std::endl;
 	}
 	//fragment
 	this->fragment = glCreateShader(GL_FRAGMENT_SHADER);
@@ -63,10 +63,10 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath)
 	if (!success)
 	{
 		glGetShaderInfoLog(fragment, 1024, NULL, infolog);
-		std::cout << "Error en el fragment<" << infolog << ">" << std::endl;
+		std::cout << "FAILED::SHADER::FRAGMENT::<" << infolog << ">" << std::endl;
 	}
 
-	//Programa
+	//Program
 	this->ID = glCreateProgram();
 
 	glAttachShader(ID, vertex);
@@ -78,7 +78,7 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath)
 	if (!success)
 	{
 		glGetProgramInfoLog(ID, 1024, NULL, infolog);
-		std::cout << "Error en el programa<" << infolog << ">" << std::endl;
+		std::cout << "FAILED::PROGRAM::<" << infolog << ">" << std::endl;
 	}
 
 	glDeleteShader(vertex);
@@ -104,4 +104,19 @@ void Shader::setInt(const std::string& name, int value)
 void Shader::setFloat(const std::string& name, float value)
 {
 	glUniform1f(glGetUniformLocation(ID, name.c_str()), value);
+}
+
+void Shader::setVec3(const std::string& name, float x, float y, float z)
+{
+	glUniform3f(glGetUniformLocation(this->ID, name.c_str()), x, y, z);
+}
+
+void Shader::setVec3(const std::string& name, const glm::vec3& value)
+{
+	glUniform3fv(glGetUniformLocation(this->ID, name.c_str()), 1, glm::value_ptr(value));
+}
+
+void Shader::setMat4(const std::string& name, const glm::mat4& value)
+{
+	glUniformMatrix4fv(glGetUniformLocation(this->ID, name.c_str()), 1, GL_FALSE, glm::value_ptr(value));
 }

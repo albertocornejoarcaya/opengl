@@ -1,359 +1,290 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
-#include <vector>
-#include <stack>
 #include <cmath>
-#include <ctime>
-#include <tuple>
+
 #include "src/Shader.h"
 
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
-//  CERROS
+#include "stb_image/stb_image.h"
 
-std::vector<float> generateHills()
+#define SCR_WIDTH 1000
+#define SCR_HEIGHT 800
+
+/*Dibujando un Cubo
+					#-----------#
+				   /|          /|
+				  #-----------# |
+				  | |         | |
+				  | #---------|-#
+				  |/          |/
+				  #-----------#
+*/
+
+float vertices[] =
 {
-    return {
-        // x, y, z,             r, g, b
+	//Posicion Superior		Color					TexCoords
+	-0.5f,-0.5f, 0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	 0.5f,-0.5f, 0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
+	 0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
+	 0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
+	-0.5f, 0.5f, 0.5f,		1.0f, 1.0f, 0.0f,		0.0f, 1.0f,
+	-0.5f,-0.5f, 0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	//Posicion Inferior		Color					TexCoords
+	-0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	 0.5f,-0.5f,-0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
+	 0.5f, 0.5f,-0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
+	 0.5f, 0.5f,-0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
+	-0.5f, 0.5f,-0.5f,		1.0f, 1.0f, 0.0f,		0.0f, 1.0f,
+	-0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	//Posicion Izquierda	Color					TexCoords
+	-0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	-0.5f, 0.5f,-0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
+	-0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
+	-0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
+	-0.5f,-0.5f, 0.5f,		1.0f, 1.0f, 0.0f,		0.0f, 1.0f,
+	-0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	//Posicion Derecha		Color					TexCoords
+	 0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	 0.5f, 0.5f,-0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
+	 0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
+	 0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
+	 0.5f,-0.5f, 0.5f,		1.0f, 1.0f, 0.0f,		0.0f, 1.0f,
+	 0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	 //Posicion Posterior	Color					TexCoords
+	 -0.5f, 0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	  0.5f, 0.5f,-0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
+	  0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
+	  0.5f, 0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
+	 -0.5f, 0.5f, 0.5f,		1.0f, 1.0f, 0.0f,		0.0f, 1.0f,
+	 -0.5f, 0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	 //Posicion Frontal		Color					TexCoords
+	 -0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
+	  0.5f,-0.5f,-0.5f,		0.0f, 1.0f, 0.0f,		1.0f, 0.0f,
+	  0.5f,-0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
+	  0.5f,-0.5f, 0.5f,		0.0f, 0.0f, 1.0f,		1.0f, 1.0f,
+	 -0.5f,-0.5f, 0.5f,		1.0f, 1.0f, 0.0f,		0.0f, 1.0f,
+	 -0.5f,-0.5f,-0.5f,		1.0f, 0.0f, 0.0f,		0.0f, 0.0f,
 
-        //  CERRO 1 (más lejano )
-        -1.0f, -0.2f, 0.0f,  0.55f, 0.35f, 0.20f,
-        -0.5f,  0.25f, 0.0f,  0.60f, 0.40f, 0.25f,
-         0.0f, -0.2f, 0.0f,  0.55f, 0.35f, 0.20f,
-
-         // CERRO 2 (medio)
-         -0.4f, -0.2f, 0.0f,  0.45f, 0.23f, 0.06f,
-          0.2f,  0.4f, 0.0f,  0.50f, 0.28f, 0.10f,
-          0.8f, -0.2f, 0.0f,  0.45f, 0.23f, 0.06f,
-
-          // CERRO 3 (más cercano )
-           0.3f, -0.2f, 0.0f,  0.30f, 0.18f, 0.05f,
-           0.8f,  0.3f, 0.0f,  0.35f, 0.20f, 0.06f,
-           1.3f, -0.2f, 0.0f,  0.30f, 0.18f, 0.05f,
-    };
-}
-
-// PASTO BASE
-
-std::vector<float> generateGrass()
-{
-    std::vector<float> grass;
-
-    for (int i = 0; i < 500; i++)
-    {
-        float x = -1.0f + (rand() / (float)RAND_MAX) * 2.0f;
-        float y = -1.0f;
-        float height = 0.02f + (rand() / (float)RAND_MAX) * 0.2f;
-
-        // Base: Verde oscuro
-        float rBase = 0.20f, gBase = 0.30f, bBase = 0.15f;
-        // Punta: Verde amarillento claro
-        float rPunta = 0.55f, gPunta = 0.60f, bPunta = 0.25f;
-
-        grass.insert(grass.end(), {
-           x, y, 0.0f, rBase,  gBase,  bBase,
-           x, y + height, 0.0f, rPunta, gPunta, bPunta
-            });
-    }
-
-    return grass;
-}
-
-
-// SUELO
-struct Color {
-    float r, g, b;
 };
 
-Color color = { 0.70f, 0.60f, 0.20f };
+void responsive(GLFWwindow* window, int width, int height);
+void userInput(GLFWwindow* window);
+void mouse_cursor_position(GLFWwindow* window, double xpos, double ypos);
+void mouse_scroll_position(GLFWwindow* window, double xoffset, double yoffset);
 
-std::vector<float> generateGround()
-{
-    return {
-        -1.0f, -1.0f, 0.0f,  color.r, color.g, color.b,
-         1.0f, -1.0f, 0.0f,  color.r, color.g, color.b,
-         1.0f, -0.2f, 0.0f,  color.r, color.g, color.b,
+unsigned int load_texture(const char* texture_path);
 
-        -1.0f, -1.0f, 0.0f,  color.r, color.g, color.b,
-         1.0f, -0.2f, 0.0f,  color.r, color.g, color.b,
-        -1.0f, -0.2f, 0.0f,  color.r, color.g, color.b,
-    };
-}
+glm::mat4 projection;
+glm::mat4 model;
+glm::mat4 view;
 
-//  L-SYSTEM
-
-std::string generateLSystem(int iter)
-{
-    std::string axiom = "F";
-
-    for (int i = 0; i < iter; i++)
-    {
-        std::string next = "";
-
-        for (char c : axiom)
-        {
-            if (c == 'F')
-            {
-                int r = rand() % 3;
-
-                if (r == 0)
-                    next += "F[+F][-F][+F][-F][++F][--F]";
-                else if (r == 1)
-                    next += "FF[+F][-F][+F]";
-                else
-                    next += "F[+F][-F][+F][-F]";
-            }
-            else next += c;
-        }
-
-        axiom = next;
-    }
-
-    return axiom;
-}
-
-//  GENERAR ÁRBOL
-
-std::vector<float> generateTree(const std::string& str, float length, float angleDeg)
-{
-    std::vector<float> vertices;
-    std::stack<std::tuple<float, float, float>> stack;
-
-    float x = 0.0f;
-    float y = 0.0f;
-    float angle = 90.0f;
-
-    for (char c : str)
-    {
-        if (c == 'F')
-        {
-            float rad = angle * 3.14159f / 180.0f;
-
-            float newX = x + cos(rad) * length;
-            float newY = y + sin(rad) * length;
-
-            float r = 0.4f, g = 0.2f, b = 0.1f;
-
-            //hojas
-            if (length < 0.04f)
-            {
-                float size = 0.015f;
-
-                vertices.insert(vertices.end(), {
-                    x, y, 0.0f, 0.0f, 0.8f, 0.0f,
-                    x - size, y + size, 0.0f, 0.0f, 1.0f, 0.0f,
-
-                    x, y, 0.0f, 0.0f, 0.8f, 0.0f,
-                    x + size, y + size, 0.0f, 0.0f, 1.0f, 0.0f
-                    });
-            }
-
-            //tronco
-            vertices.insert(vertices.end(), {
-                x, y, 0.0f, r, g, b,
-                newX, newY, 0.0f, r, g, b
-                });
-
-            x = newX;
-            y = newY;
-
-            length *= 0.98f;
-        }
-        else if (c == '+') angle += angleDeg;
-        else if (c == '-') angle -= angleDeg;
-        else if (c == '[') stack.push(std::make_tuple(x, y, angle));
-        else if (c == ']')
-        {
-            if (!stack.empty())
-            {
-                float sx = std::get<0>(stack.top());
-                float sy = std::get<1>(stack.top());
-                float sa = std::get<2>(stack.top());
-                stack.pop();
-                x = sx; y = sy; angle = sa;
-            }
-        }
-    }
-
-    return vertices;
-}
-
-//Generar arbustos
-std::vector<float> generateBush(float centerX, float centerY)
-{
-    std::vector<float> bush;
-
-    int branches = 10; // cantidad de ramitas
-
-    for (int i = 0; i < branches; i++)
-    {
-        float angle = (rand() / (float)RAND_MAX) * 2.0f * 3.14159f;
-        float length = 0.02f + (rand() / (float)RAND_MAX) * 0.03f;
-
-        float x2 = centerX + cos(angle) * length;
-        float y2 = centerY + sin(angle) * length;
-
-        bush.insert(bush.end(), {
-            centerX, centerY, 0.0f, 0.0f, 0.6f, 0.0f,
-            x2, y2, 0.0f,       0.0f, 0.8f, 0.0f
-            });
-    }
-
-    return bush;
-}
-// AJUSTE DE VENTANA
-
-void framebuffer_size_callback(GLFWwindow*, int width, int height)
-{
-    glViewport(0, 0, width, height);
-}
-
-//  MAIN
+glm::vec3 myPos = glm::vec3(0.0f);
 
 int main()
 {
-    srand(time(0));
+	//Inicializar GLFW
+	glfwInit();
 
-    glfwInit();
-    GLFWwindow* window = glfwCreateWindow(1200, 800, "T01-GRUPO05", NULL, NULL);
-    glfwMakeContextCurrent(window);
+	//Inicializar la version
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 
-    glewInit();
-    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
-    glLineWidth(2.0f);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
+#ifdef __APPLE__
+	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
+#endif
 
-    Shader shader("res/Shader/vertexShader.glsl", "res/Shader/fragmentShader.glsl");
+	//Crear ventana
+	GLFWwindow* window = glfwCreateWindow(1200, 800, "Mi primera ventana", NULL, NULL);
 
-    GLuint VAO, VBO;
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
-
-    glBindVertexArray(VAO);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
-    glEnableVertexAttribArray(1);
-
-    // ESCENARIO
-    auto ground = generateGround();
-    auto grassBase = generateGrass();
-    auto hills = generateHills();
+	//Validar la ventana
+	if (!window)
+	{
+		std::cout << "Error en al inicialziación la ventana\n";
+		glfwTerminate();
+	}
 
 
+	glfwMakeContextCurrent(window);
+	glfwSetFramebufferSizeCallback(window, responsive);
+	glfwSetCursorPosCallback(window, mouse_cursor_position);
+	glfwSetScrollCallback(window, mouse_scroll_position);
 
-    // BOSQUE
+	//Validar GLEW
+	if (glewInit() != GLEW_OK)
+	{
+		std::cout << "Failed to initialize Glew\n";
+		glfwTerminate();
+	}
 
-    std::vector<std::vector<float>> bosque;
+	glEnable(GL_DEPTH_TEST);
 
-    for (int i = 0; i < 20; i++)
-    {
-        std::string treeStr = generateLSystem(6 + rand() % 2);
-        auto tree = generateTree(treeStr, 0.08f, 20.0f + rand() % 10);
+	//Buffers
+	unsigned int VBO, VAO;
 
-        float offsetX = -1.0f + (rand() / (float)RAND_MAX) * 2.0f;
-        float yOffset = -0.8f + (rand() / (float)RAND_MAX) * 0.3f;
+	glGenVertexArrays(1, &VAO);
 
-        //mover árbol
-        for (int j = 0; j < tree.size(); j += 6)
-        {
-            tree[j] += offsetX;
-            tree[j + 1] += yOffset;
-        }
+	glGenBuffers(1, &VBO);
 
-        bosque.push_back(tree);
+	glBindVertexArray(VAO);
 
-        //GENERAR 2-4 ARBUSTOS POR ÁRBOL
-        int numBushes = 2 + rand() % 3;
+	glBindBuffer(GL_ARRAY_BUFFER, VBO);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), &vertices, GL_STATIC_DRAW);
 
-        for (int b = 0; b < numBushes; b++)
-        {
-            float bx = offsetX + ((rand() / (float)RAND_MAX) - 0.5f) * 0.05f;
-            float by = yOffset; 
-            auto bush = generateBush(bx, by);
+	//vertices
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0);
 
-            bosque.push_back(bush);
-        }
-    }
-    // LOOP
+	//Colores
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+	glEnableVertexAttribArray(1);
 
-    while (!glfwWindowShouldClose(window))
-    {
-        float time = glfwGetTime();
+	//Textura Coordenadas
+	glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+	glEnableVertexAttribArray(2);
 
-        glClearColor(0.6f, 0.8f, 1.0f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+	//Textura
+	stbi_set_flip_vertically_on_load(true);
+	GLuint contianer_texture = load_texture("res/Texture/container.jpg");
+	GLuint face_texture = load_texture("res/Texture/awesomeface.png");
 
-        shader.use();
-        glBindVertexArray(VAO);
+	//Shader
+	Shader myShader("res/Shader/vertexShader.glsl", "res/Shader/fragmentShader.glsl");
+	myShader.use();
+	myShader.setInt("container_texture", 0);
+	myShader.setInt("face_texture", 1);
 
-        // SUELO
-        glBufferData(GL_ARRAY_BUFFER, ground.size() * sizeof(float), ground.data(), GL_STATIC_DRAW);
-        glDrawArrays(GL_TRIANGLES, 0, ground.size() / 6);
+	//Iinciamos
+	while (!glfwWindowShouldClose(window))
+	{
 
+		//Cambios del FPS
+		userInput(window);
+		float time = glfwGetTime();
+		float xValue = std::cos(time) / 2.0f + 0.5f; // 0.0f - 1.0f
+		float yValue = std::sin(time) / 2.0f + 0.5f; // 0.0f - 1.0f
+		float zValue = std::cos(time) / 2.0f + 0.5f; // 0.0f - 1.0f
 
-        // CERROS
-        glBufferData(GL_ARRAY_BUFFER, hills.size() * sizeof(float), hills.data(), GL_STATIC_DRAW);
-        glDrawArrays(GL_TRIANGLES, 0, hills.size() / 6);
+		//vector
+		glm::vec3 myVector;
+		myVector.x = xValue;
+		myVector.y = yValue;
+		myVector.z = 0.31f;
 
+		myShader.setVec3("colors", myVector);
 
-        // ÁRBOLES
-        for (auto& tree : bosque)
-        {
-            std::vector<float> animatedTree = tree;
+		myShader.setFloat("alpha", xValue);
 
-            for (int i = 0; i < animatedTree.size(); i += 6)
-            {
-                float x = animatedTree[i];
-                float y = animatedTree[i + 1];
+		//Proyecion
+		projection = glm::perspective(glm::radians(45.0f), float(SCR_WIDTH) / float(SCR_HEIGHT), 0.1f, 100.0f);
+		myShader.setMat4("projection", projection);
 
-                float r = animatedTree[i + 3];
-                float g = animatedTree[i + 4];
-                float b = animatedTree[i + 5];
+		//Vista
+		view = glm::mat4(1.0f);
+		view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
+		myShader.setMat4("view", view);
 
-                //detectar arbusto (verde)
-                if (g > 0.5f && r < 0.2f)
-                {
-                    float offset = sin(time * 4.0f + x * 10.0f + y * 5.0f) * 0.01f;
+		//Model
+		model = glm::mat4(1.0f);
+		model = glm::scale(model, glm::vec3(1.2f));
+		model = glm::rotate(model, glm::radians(-55.0f) * time, glm::vec3(1.0f, 0.3f, 0.7f));
+		model = glm::translate(model, glm::vec3(myPos));
+		myShader.setMat4("model", model);
 
-                    animatedTree[i] += offset; // mover en X
-                }
-            }
+		//Render Color
+		glClearColor(0.1f, 0.2f, 0.3f, 1.0f); // 0.0 - 1.0
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-            glBufferData(GL_ARRAY_BUFFER, animatedTree.size() * sizeof(float), animatedTree.data(), GL_DYNAMIC_DRAW);
-            glDrawArrays(GL_LINES, 0, animatedTree.size() / 6);
-        }
+		myShader.use();
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, contianer_texture);
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, face_texture);
+		glBindVertexArray(VAO);
+		glDrawArrays(GL_TRIANGLES, 0, 36);
 
-        // PASTO CON VIENTO
-        std::vector<float> animatedGrass;
+		//Traspaso de la pantalla 
+		glfwSwapBuffers(window);
+		//cambio de eventos (congela)
+		glfwPollEvents();
 
-        for (int i = 0; i < grassBase.size(); i += 12)
-        {
-            float x = grassBase[i];
-            float y = grassBase[i + 1];
-            float height = grassBase[i + 7] - y;
+	}
 
-            float offset = sin(time * 4.0f + x * 10.0f + y * 5.0f) * 0.015f;
+	//Limpiar
+	glfwDestroyWindow(window);
+	glfwTerminate();
 
-            animatedGrass.insert(animatedGrass.end(), {
-                x, y, 0.0f,   0.1f, 0.7f, 0.1f,
-                x + offset, y + height, 0.0f,   0.1f, 0.9f, 0.1f
-                });
-        }
+}
 
-        glBufferData(GL_ARRAY_BUFFER, animatedGrass.size() * sizeof(float), animatedGrass.data(), GL_DYNAMIC_DRAW);
-        glDrawArrays(GL_LINES, 0, animatedGrass.size() / 6);
+void responsive(GLFWwindow* window, int width, int height)
+{
+	glViewport(0, 0, width, height);
+}
 
+void userInput(GLFWwindow* window)
+{
+	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+		glfwSetWindowShouldClose(window, GLFW_TRUE);
 
+	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_TRUE)
+		myPos.y += 0.005f;
+	else if (glfwGetKey(window, GLFW_KEY_S) == GLFW_TRUE)
+		myPos.y -= 0.005f;
+	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_TRUE)
+		myPos.x += 0.005f;
+	else if (glfwGetKey(window, GLFW_KEY_A) == GLFW_TRUE)
+		myPos.x -= 0.005f;
+}
+void mouse_cursor_position(GLFWwindow* window, double xpos, double ypos)
+{
 
- 
-        
-        glfwSwapBuffers(window);
-        glfwPollEvents();
-    }
+}
 
-    glfwTerminate();
+void mouse_scroll_position(GLFWwindow* window, double xoffset, double yoffset)
+{
+	std::cout << "Desplazamiento : " << xoffset << " " << yoffset << std::endl;
+}
+
+unsigned int load_texture(const char* texture_path)
+{
+	unsigned int textureID;
+	glGenTextures(1, &textureID);
+	glBindTexture(GL_TEXTURE_2D, textureID);
+
+	//Filtros
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR_MIPMAP_NEAREST);
+
+	int width, height, nrChannels;
+	unsigned char* data = stbi_load(texture_path, &width, &height, &nrChannels, 0);
+
+	if (data)
+	{
+		//formato
+		GLenum format;
+		if (nrChannels == 1)
+			format = GL_RED;
+		if (nrChannels == 3) // jpg file
+			format = GL_RGB;
+		if (nrChannels == 4) // png file
+			format = GL_RGBA;
+
+		glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+		glGenerateMipmap(GL_TEXTURE_2D);
+	}
+	else
+	{
+		std::cout << "Error al cargar la Textura\n";
+	}
+
+	stbi_image_free(data);
+
+	return textureID;
 }
